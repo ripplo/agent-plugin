@@ -9,6 +9,14 @@ Input: a code review id, optionally followed by `issue <number>`, or a pull requ
 
 A third input is an issue Ripplo sent to a cloud agent. That text lists the issue's fields and evidence and says to add `--routine` to every `npx ripplo@latest` command. For it, start the loop below at step 2 with the fields given. `issues show <number>` gives the issue's full history. When the change was intended, say so in the pull request description. Open the pull request the text asks for, then review it with Start and wait and the loop, as the text says.
 
+## Ripplo issues are not GitHub issues
+
+A Ripplo issue is a finding that a Ripplo review published. It lives in Ripplo, and its number counts up within the Ripplo project. `issue 3` means Ripplo issue 3 of the project, read with `npx ripplo@latest review <codeReviewId>` or `npx ripplo@latest issues show 3`.
+
+A GitHub issue lives in the repository's issue tracker and has its own numbers. A Ripplo issue number never matches a GitHub issue or pull request number. Never look up a Ripplo issue with `gh issue` or the GitHub API, and never file one on GitHub.
+
+When you name a Ripplo issue to the user, write it as a Markdown link to its `url` from the CLI, such as `[Ripplo issue 3](<url>)`. Never write a bare `#3`, because many terminals and GitHub link it to GitHub issue 3.
+
 Everything comes from the CLI. Never query Ripplo any other way. When the input ends with a `Server: <url>` line, it is not part of the id or issue: prefix every `npx ripplo@latest` command with `RIPPLO_SERVER_URL=<url>`.
 
 ```sh
@@ -38,7 +46,7 @@ The command stops at its timeout, which is shorter than most reviews. When it ex
 
 ## Loop, per issue
 
-1. **Read the issue.** `title`, `body`, `number` (the Ripplo issue number), `kind` (`regression`, `new`, or `existing`, relative to the reviewed change), `appearance` (`behavior` or `visual`), `workflow` (the workflow slug, or `null` when an explorer trail found the issue), and `evidence` (`runId`, `frameMs`). The body is the reviewer's claim. Verify it, do not trust it.
+1. **Read the issue.** `title`, `body`, `number` (the Ripplo issue number), `url`, `kind` (`regression`, `new`, or `existing`, relative to the reviewed change), `appearance` (`behavior` or `visual`), `workflow` (the workflow slug, or `null` when no workflow test found the issue), and `evidence` (`runId`, `frameMs`). The body is the reviewer's claim. Verify it, do not trust it.
 2. **See what the reviewer saw.** `npx ripplo@latest snapshot <runId> --offset <frameMs>`, then open the PNG. The rendered frame is the evidence. A string in `behavior.jsonl` can be the test's own assertion text.
 3. **See what failed.** `npx ripplo@latest explain <runId>`. Each failure carries its `place` (the starting state or the step), its `detail` (a model failure such as a state mismatch or a missing outcome, a failed element check, or a driver error), the network, console, and span events in the 4s before, and `snapshotOffsetMs` for the frame. A state mismatch lists the expected and observed state. Grep the cached `behavior.jsonl` by `"kind"` only for detail explain did not surface.
 4. **Decide.** Either the app is wrong, or the claim is. Fix the app when the frame shows the broken behavior. When the frame contradicts the claim, say so with the run id and frame, and change nothing. Never change app behavior just to make a finding disappear. When the change was intended and the workflow expects the old behavior, say what the app now does in the pull request description. The next round reads it and updates the workflow instead of reporting the issue again.
