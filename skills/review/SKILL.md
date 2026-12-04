@@ -20,7 +20,7 @@ When you name a Ripplo issue to the user, write it as a Markdown link to its `ur
 Everything comes from the CLI. Never query Ripplo any other way. When the input ends with a `Server: <url>` line, it is not part of the id or issue: prefix every `npx ripplo@latest` command with `RIPPLO_SERVER_URL=<url>`.
 
 ```sh
-npx ripplo@latest review start <prUrl> [--depth fast|deep] [--app-url <url>] [--auth <name>]   # review the latest commit, prints codeReviewId (JSON)
+npx ripplo@latest review start <prUrl> [--depth fast|deep] [--app-url <url>] [--auth <name>] [--note <text>]   # review the latest commit, prints codeReviewId (JSON)
 npx ripplo@latest review status <codeReviewId>     # stage, reviewed commit, and latest commit (JSON)
 npx ripplo@latest review <codeReviewId>            # open issues of the review and uncoverable workflows of the published attempt (JSON)
 npx ripplo@latest explain <runId>                  # failures per starting state and step, with nearby evidence (JSON)
@@ -31,7 +31,7 @@ npx ripplo@latest snapshot <runId> --offset <ms>   # PNG + rrweb-tagged HTML of 
 
 ## Start and wait
 
-- A pull request URL: run `start`, then wait for the `codeReviewId` it prints. `"alreadyRunning": true` means a review of the pull request was already in progress and nothing new started, so wait for that one. `"waitingForPreview": true` means the pull request has no preview in a deploy comment yet. The review starts once one is posted and `status` reports `previewBuilding` until then. When it says the pull request has several preview URLs, ask the user which one and pass it with `--app-url`. A pull request that was reviewed before is reviewed again with the last run's depth, app, and auth connection, unless a flag says otherwise.
+- A pull request URL: run `start`, then wait for the `codeReviewId` it prints. `"alreadyRunning": true` means a review of the pull request was already in progress and nothing new started, so wait for that one. `"waitingForPreview": true` means the pull request has no preview in a deploy comment yet. The review starts once one is posted and `status` reports `previewBuilding` until then. When it says the pull request has several preview URLs, ask the user which one and pass it with `--app-url`. A pull request that was reviewed before is reviewed again with the last run's depth, app, and auth connection, unless a flag says otherwise. Pass `--note <text>` when the user has something for the reviewer to know about the pull request. The note is not saved when `"alreadyRunning"` is `true`.
 - A code review id: run `npx ripplo@latest review status <codeReviewId>`. When `stage` is `published`, continue with the loop below. Otherwise wait for it.
 
 `status` prints `stage`, `reviewedSha` (the commit the published review ran on), `latestSha` (the pull request's latest commit), and `failure`. While the review is in progress `stage` is `previewBuilding`, `previewFailed`, `queued`, or `running`. It ends as `published`, `failed` (with `failure` saying why), or `stopped` (canceled, or nothing running and nothing published).
